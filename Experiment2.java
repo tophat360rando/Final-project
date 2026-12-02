@@ -210,10 +210,15 @@ public class Experiment2 {
                             out.println(row);
                             System.out.println(row);   //progress watching
                         }
+
+                        
                     }
                 }
+                
             }
         }
+
+        
         System.out.println("Done! Results saved to results.csv  (ignore: " + (blackhole % 2) + ")");
     }
 }
