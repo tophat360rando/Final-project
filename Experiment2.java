@@ -15,11 +15,10 @@ import java.util.Random;
  */
 public class Experiment2 {
 
-    static final int RUNS = 10;           // timed runs per test (averaged)
-    static final int WARMUP_RUNS = 3;     // untimed runs first so Java can "warm up"
-    static final int OPS_PER_RUN = 100;   // inserts/deletes/lookups per run
-    static final long SEED = 42;          // fixed seed -> same random indexes every time
-
+    static final int RUNS = 10;
+    static final int WARMUP_RUNS = 3;
+    static final int OPS_PER_RUN = 100;
+    static final long SEED = 42;
     /**
      * The four lists have the same method names but no shared type,
      * so this tiny "adapter" lets the timing code treat them all the same way.
@@ -32,8 +31,7 @@ public class Experiment2 {
         int size();
     }
 
-    // ---------- adapters: one per list ----------
-
+    // adapters, one per class
     static <T> TestList<T> wrapMyArrayList() {
         MyArrayList2<T> list = new MyArrayList2<>();
         return new TestList<T>() {
@@ -95,7 +93,7 @@ public class Experiment2 {
         }
     }
 
-    // ---------- the operations being tested ----------
+    // operations test
 
     static final String[] OPERATIONS = {
         "traversal", "randomAccess",
@@ -103,7 +101,7 @@ public class Experiment2 {
         "deleteFront", "deleteMiddle", "deleteEnd"
     };
 
-    /** Prevents Java from skipping "useless" work during traversal/lookups. */
+
     static long blackhole = 0;
 
     /**
@@ -113,14 +111,14 @@ public class Experiment2 {
     static <T> long runOnce(String listName, String op, T[] items, int[] randomIndexes) {
         TestList<T> list = makeList(listName);
         for (T item : items) {
-            list.add(item);                 // build the list (not timed)
+            list.add(item);
         }
         T extra = items[0];
 
-        long start = System.nanoTime();     // ---- stopwatch starts ----
+        long start = System.nanoTime(); //timer starts
         switch (op) {
             case "traversal":
-                for (T item : list) {       // for-each = iterator, fair for linked lists
+                for (T item : list) {
                     blackhole += item.hashCode();
                 }
                 break;
@@ -139,7 +137,7 @@ public class Experiment2 {
                 for (int i = 0; i < OPS_PER_RUN; i++) list.add(extra);
                 break;
             case "deleteFront":
-                for (int i = 0; i < OPS_PER_RUN; i++) list.remove(0);
+                for (int i = 0; i < OPS_PER_RUN; i++)  list.remove(0);
                 break;
             case "deleteMiddle":
                 for (int i = 0; i < OPS_PER_RUN; i++) list.remove(list.size() / 2);
@@ -148,14 +146,14 @@ public class Experiment2 {
                 for (int i = 0; i < OPS_PER_RUN; i++) list.remove(list.size() - 1);
                 break;
         }
-        long end = System.nanoTime();       // ---- stopwatch stops ----
+        long end = System.nanoTime();//end of timer
         return end - start;
     }
 
-    /** Warms up, then averages RUNS timed runs. Returns milliseconds. */
+ 
     static <T> double averageMs(String listName, String op, T[] items, int[] randomIndexes) {
-        for (int i = 0; i < WARMUP_RUNS; i++) {
-            runOnce(listName, op, items, randomIndexes);
+        for (int i= 0; i < WARMUP_RUNS; i++) {
+             runOnce(listName, op, items, randomIndexes);
         }
         long total = 0;
         for (int i = 0; i < RUNS; i++) {
@@ -164,7 +162,7 @@ public class Experiment2 {
         return (total / (double) RUNS) / 1_000_000.0;   // ns -> ms
     }
 
-    // ---------- test data ----------
+    // test data
 
     static Integer[] makeIntegers(int n) {
         Integer[] arr = new Integer[n];
@@ -172,12 +170,15 @@ public class Experiment2 {
         return arr;
     }
 
+    
     static String[] makeStrings(int n) {
         String[] arr = new String[n];
         for (int i = 0; i < n; i++) arr[i] = "item" + i;
         return arr;
     }
 
+
+    
     static int[] makeRandomIndexes(int n) {
         Random rand = new Random(SEED);
         int[] idx = new int[OPS_PER_RUN];
@@ -185,7 +186,6 @@ public class Experiment2 {
         return idx;
     }
 
-    // ---------- main ----------
 
     public static void main(String[] args) throws IOException {
         boolean quick = args.length > 0 && args[0].equals("quick");
@@ -208,7 +208,7 @@ public class Experiment2 {
                             String row = listName + "," + op + "," + n + "," + typeNames[t] + ","
                                     + String.format("%.4f", ms);
                             out.println(row);
-                            System.out.println(row);   // so you can watch progress
+                            System.out.println(row);   //progress watching
                         }
                     }
                 }
